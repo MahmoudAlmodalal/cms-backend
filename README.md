@@ -1,5 +1,7 @@
 ## Itqan CMS — Quranic Content Management System
 
+This repository is a fork of the [Itqan Community CMS backend](https://github.com/Itqan-community/cms-backend). This fork retains the original upstream attribution and license.
+
 
 Itqan CMS helps Quranic data publishers distribute high-quality, licensed content while enabling developers to integrate it reliably across apps and platforms.
 
@@ -113,29 +115,27 @@ Example error response:
 ### 1) Clone & Environment
 
 ```bash
-git clone https://github.com/Itqan-community/cms-backend.git
+git clone https://github.com/MahmoudAlmodalal/cms-backend.git
 cd cms-backend
-
-# Native dev env
 cp env.example .env
-
-# Docker env (used by compose)
-cp deployment/docker/env.template deployment/docker/.env
-# edit deployment/docker/.env with your DB_*, SECRET_KEY, and SITE_DOMAIN
 ```
+
+Edit the repository-root `.env` for local development. The separate templates under `deployment/docker/` are for deployment, not for the root local Compose file.
 
 ### 2) Start with Docker (recommended)
 
 ```bash
-# Start services (web + caddy)
+# Start local dependencies, then initialize the database.
+docker compose -f docker-compose.local.yml up -d postgres redis rabbitmq
+docker compose -f docker-compose.local.yml run --rm django uv run python manage.py migrate
+
+# Start the local web app and workers.
 docker compose -f docker-compose.local.yml up -d
-
-# Check status
 docker compose -f docker-compose.local.yml ps
-
-# Tail logs
-docker compose -f docker-compose.local.yml logs -f web
+docker compose -f docker-compose.local.yml logs -f django
 ```
+
+Run this stack in a trusted local environment; the development server is not a production deployment.
 
 ### 3) Native Development (alternative)
 
